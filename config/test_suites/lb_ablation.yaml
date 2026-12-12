@@ -1,0 +1,49 @@
+# @package _group_
+# Ablation suites: all 76 routes of lb_test at one train weather (WetNoon; the BEV agent never sees weather, so
+# a second weather only repeats the same episodes). One suite per town and route group, one CARLA server each;
+# Town03 has 20 routes and is split over two entries (routes 0-9 and 10-19), so no suite has more than 10
+# routes and none holds the others back. Training data were collected in Town01/03/04/06; Town02 and Town05
+# are new towns, and the Town04 test routes are the benchmark's held-out routes in Town04.
+# 10 + 6 + 10 + 10 + 10 + 10 + 10 + 10 = 76 episodes per seed; traffic varies with the seed.
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town01
+    routes_group: null
+    weather_group: WetNoon
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town02
+    routes_group: null
+    weather_group: WetNoon
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town03
+    routes_group: null
+    weather_group: WetNoon
+  task_slice: [0, 10]
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town03
+    routes_group: null
+    weather_group: WetNoon
+  task_slice: [10, 20]
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town04
+    routes_group: train
+    weather_group: WetNoon
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town04
+    routes_group: test
+    weather_group: WetNoon
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town05
+    routes_group: null
+    weather_group: WetNoon
+- env_id: LeaderBoard-v0
+  env_configs:
+    carla_map: Town06
+    routes_group: null
+    weather_group: WetNoon

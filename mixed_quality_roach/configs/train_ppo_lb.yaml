@@ -1,0 +1,32 @@
+train_envs_yaml: config/train_envs/endless_lb.yaml
+output_dir: runs/ppo_bank
+seed: 2021
+total_steps: 4000000
+save_every_steps: 500000
+policy_milestones:
+  - 100000
+  - 200000
+  - 300000
+  - 400000
+  - 500000
+  - 600000
+  - 800000
+  - 1000000
+  - 2000000
+  - 4000000
+ppo:
+  learning_rate: 1.0e-5
+  n_steps_total: 12288
+  batch_size: 256
+  n_epochs: 20
+  gamma: 0.99
+  gae_lambda: 0.9
+  clip_range: 0.2
+  clip_range_vf: null
+  ent_coef: 0.01
+  explore_coef: 0.05
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  target_kl: 0.01
+  update_adv: false
+  lr_schedule_step: 8

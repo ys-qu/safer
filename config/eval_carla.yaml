@@ -1,0 +1,118 @@
+defaults:
+  - safer/obs_configs: birdview
+  - test_suites: lb_ablation
+  - _self_
+
+ev_id: hero
+actors:
+  hero:
+    reward:
+      entry_point: reward.valeo_action:ValeoAction
+      kwargs: {}
+    terminal:
+      entry_point: terminal.leaderboard:Leaderboard
+      kwargs: {}
+
+safer:
+  # The stage-2 checkpoint (scripts/train_offline.sh): architecture, BC prior and, without an online checkpoint, the
+  # model the planner uses.
+  chunk_world_ckpt: runs/safer/stage2/latest.pt
+  # Optional checkpoint of the online stage (scripts/train_online.sh), e.g. runs/safer/online/online_loop_cycle_1000.pt.
+  # Its adapted weights replace those of the stage-2 model; the BC prior stays the stage-2 one.
+  online_loop_ckpt: null
+  # The model decides every frame_stride simulator steps and repeats its action in between (1 in the paper).
+  frame_stride: 1
+  ctx_len: 16
+  device: cuda
+  task_id: 0
+
+eval:
+  # mppi       = the planner (MPPI over the world model)
+  # bc_prior   = the BC prior of the stage-2 model, no planning
+  # expert     = the Roach PPO expert that labelled the corpus
+  controller: mppi
+  suite_start_idx: 0
+  # Default suite lb_ablation: all 76 routes of lb_test at WetNoon in 8 suites (one CARLA server each);
+  # max_tasks_per_suite 0 walks every route of every suite.
+  num_suites: 8
+  max_tasks_per_suite: 0
+  log_every_steps: 10
+  # Optional json file for the run's summary (scripts/run_eval.sh sets it per arm and seed).
+  summary_output: null
+  mppi:
+    compile: true
+    compile_mode: reduce-overhead
+    # Weight of the value head's terminal value in the planner's score when online_loop_ckpt is null (an online
+    # checkpoint carries its own): 1.0 scores with the frozen stage-2 value head, as the online stage does.
+    offline_value_score_weight: 1.0
+    k: 128
+    iterations: 2
+    # Warm start: each step starts from the previous step's solution shifted by one (as SimDist); false starts every
+    # step from the BC prior.
+    warm_start: true
+    num_elites: 16
+    mixture_coef: 0.05
+    temperature: 0.25
+    momentum: 0.0
+    init_acc_std: 0.25
+    init_steer_std: 0.08
+    min_acc_std: 0.05
+    min_steer_std: 0.02
+    base_acc_std: 0.10
+    base_steer_std: 0.04
+    smooth_penalty: 0.05
+    gamma: 0.985
+    # W of the risk penalty: score -= risk_weight * mean_k sum_j w_j P_j(event by step k), with the learned risk
+    # head (safer/risk_head.py) of the stage-2 or online checkpoint. The paper uses 50; 0 switches the term off.
+    risk_weight: 0.0
+  # Collision recorder (parallel evaluation; off by default): every suite keeps its last steps_before control steps
+  # (BEV masks, ROACH state, executed action, the BC prior's chunk, the MPPI plan with its warm-start mean / std and
+  # the step's simulator events); when the ego collides, steps_after more steps are recorded and the window is written
+  # to <dir>/suite<s>_task<t>_step<k>_<type>_<time>.npz. dump_on_episode_end also writes the window at every episode
+  # end (smoke tests only).
+  collision_record:
+    enabled: false
+    dir: outputs/collision_record
+    steps_before: 50
+    steps_after: 10
+    dump_on_episode_end: false
+  # Per-step record of every episode (parallel evaluation; format in safer/step_record.py): one file per episode,
+  # <dir>/suite<s>_task<t>.npz. At every decision: what the planner predicts for the executed plan and for the BC
+  # prior's plan (reward per imagined step, continuation, terminal value, the risk head's P(event by step k) per event,
+  # risk penalty, score), the executed action, the environment reward and its terms, min TTC, every simulator event of
+  # the step (collision, red light, stop sign, route deviation, blocked, lane) and the BEV masks (zlib; frames: false
+  # drops them). The predictions come from the scoring pass that runs after the action is chosen, so no action
+  # changes; a failure stops the recording, never the evaluation. dir null = next to eval.summary_output
+  # (<summary stem>_steps/), else outputs/step_record/<wandb.run_name>_<controller>_seed<seed>/.
+  step_record:
+    enabled: true
+    dir: null
+    frames: true
+
+# One W&B run per controller and evaluation seed (mode: online, offline or disabled).
+wandb:
+  enabled: true
+  project: safer
+  run_name: eval
+  mode: online
+
+# One headless CARLA server per suite on port, port+port_stride, ... Rendering is off (the agent reads the
+# bird's-eye view), so several servers fit next to the model.
+port_stride: 5
+carla_fps: 10
+carla_quality: Epic
+carla_nullrhi: true
+carla_cuda_device: 0
+carla_start_sleep: 25
+# true stops every CARLA server of this user before the run starts its own (for servers left by a crashed run).
+# It is global: it also stops the servers of any other run.
+carla_kill_running: false
+
+# CARLA 0.9.15: $CARLA_SH if set (scripts/env.sh), else ~/CARLA_0.9.15/CarlaUE4.sh
+carla_sh_path: ${oc.env:CARLA_SH,${oc.env:HOME}/CARLA_0.9.15/CarlaUE4.sh}
+log_level: INFO
+host: localhost
+port: 2000
+seed: 2021
+no_rendering: false
+resume: true

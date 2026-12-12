@@ -1,0 +1,19 @@
+{
+  "description": "BEV label mask class indices for reverting label_mask to rendered RGB. Order matches rendering (later overwrites earlier).",
+  "labels": [
+    {"index": 0, "name": "background", "color": [0, 0, 0]},
+    {"index": 1, "name": "building", "color": [180, 130, 100]},
+    {"index": 2, "name": "vegetation", "color": [34, 139, 34]},
+    {"index": 3, "name": "road", "color": [46, 52, 54]},
+    {"index": 4, "name": "route", "color": [136, 138, 133]},
+    {"index": 5, "name": "lane_solid", "color": [255, 0, 255]},
+    {"index": 6, "name": "lane_broken", "color": [255, 140, 255]},
+    {"index": 7, "name": "stop", "color": [160, 160, 0]},
+    {"index": 8, "name": "tl_green", "color": [0, 255, 0]},
+    {"index": 9, "name": "tl_yellow", "color": [255, 255, 0]},
+    {"index": 10, "name": "tl_red", "color": [255, 0, 0]},
+    {"index": 11, "name": "vehicle", "color": [0, 0, 255]},
+    {"index": 12, "name": "walker", "color": [0, 255, 255]},
+    {"index": 13, "name": "ego", "color": [255, 255, 255]}
+  ]
+}

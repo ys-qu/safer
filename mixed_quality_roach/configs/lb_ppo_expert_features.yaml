@@ -1,0 +1,20 @@
+benchmark: lb
+suite_yaml: config/test_suites/lb_data.yaml
+dreamer_obs_yaml: config/safer/obs_configs/birdview.yaml
+output_root: data/carla/roach_lb
+policy_source: ppo
+target_transitions_total: 10000000
+# Bound RAM while preserving the uninterrupted CARLA route across file chunks.
+storage_chunk_steps: 5000
+wave_size: 4
+seed: 12027
+noise:
+  sigma_acc_min: 0.03
+  sigma_acc_max: 1.00
+  sigma_steer_min: 0.005
+  sigma_steer_max: 0.30
+  corrupt_steps_min: 5
+  corrupt_steps_max: 30
+  clean_steps_min: 25
+  clean_steps_max: 100
+  clean_episode_prob: 1.0

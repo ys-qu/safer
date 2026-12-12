@@ -1,0 +1,38 @@
+benchmark: lb-intermediate
+suite_yaml: config/test_suites/lb_data.yaml
+dreamer_obs_yaml: config/safer/obs_configs/birdview.yaml
+output_root: data/carla/roach_lb_intermediate
+policy_source: ppo_bank
+# Each checkpoint is collected as one transition-limited block across all four
+# suites before the collector advances to the next checkpoint.
+target_transitions_total: 10000000
+# Bound RAM while preserving the uninterrupted CARLA route across file chunks.
+# Genuine ValeoNoDetPx terminal events still reset the environment.
+storage_chunk_steps: 5000
+wave_size: 4
+seed: 22027
+behavior_policy_dir: runs/ppo_bank/policy_bank
+behavior_policy_steps:
+  - 200000
+  - 300000
+  - 400000
+  - 500000
+  - 600000
+  - 800000
+  - 1000000
+  - 1511424
+  - 2000000
+  - 2506752
+  - 3010560
+  - 3502080
+  - 4000000
+noise:
+  sigma_acc_min: 0.03
+  sigma_acc_max: 1.00
+  sigma_steer_min: 0.005
+  sigma_steer_max: 0.30
+  corrupt_steps_min: 5
+  corrupt_steps_max: 30
+  clean_steps_min: 25
+  clean_steps_max: 100
+  clean_episode_prob: 0.025

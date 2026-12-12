@@ -1,0 +1,15 @@
+diff --git a/advgen/adv_generator.py b/advgen/adv_generator.py
+index 8f3156d..28083d5 100644
+--- a/advgen/adv_generator.py
++++ b/advgen/adv_generator.py
+@@ -408,7 +408,9 @@ class AdvGenerator():
+     def generate(self,mode='train'):
+         traffic_motion_feat = self.storage[self.env.current_seed].get('traffic_motion_feat')
+         if mode == 'train':
+-            trajs_AV = np.array(self.storage[self.env.current_seed].get('AV_trajs'))
++            # numpy>=1.24 rejects ragged np.array(); older numpy (CAT's env) built an object array whose
++            # elements are these same trajectories, so a list is the exact equivalent.
++            trajs_AV = list(self.storage[self.env.current_seed].get('AV_trajs'))
+             probs_AV = np.array(self.storage[self.env.current_seed].get('AV_probs'))
+         elif mode == 'eval':
+             trajs_AV = np.array(self.storage[self.env.current_seed].get('AV_trajs_eval'))

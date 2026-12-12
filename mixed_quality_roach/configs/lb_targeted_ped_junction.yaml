@@ -1,0 +1,75 @@
+benchmark: lb-targeted-ped-junction
+suite_yaml: config/test_suites/lb_data.yaml
+dreamer_obs_yaml: config/safer/obs_configs/birdview.yaml
+output_root: data/carla/roach_lb_targeted_ped_junction
+# Junction pedestrian set: the pedestrian set (lb_targeted_ped.yaml) with its scripted crossings moved to junction
+# exits, where the ego turns into a road with a walker on its crosswalk. Such encounters are rare in the other
+# sets, and the pedestrian set's crossings are kept away from junctions. Same suites, noise schedule and expert; the same ped_late event (half near misses, half collisions: the
+# throttle is held through the turn while the expert would brake), with a shorter gap so that most crossings can get one.
+policy_source: ppo
+target_transitions_total: 500000
+storage_chunk_steps: 5000
+wave_size: 4
+seed: 22193
+noise:
+  sigma_acc_min: 0.03
+  sigma_acc_max: 1.00
+  sigma_steer_min: 0.005
+  sigma_steer_max: 0.30
+  corrupt_steps_min: 5
+  corrupt_steps_max: 30
+  clean_steps_min: 25
+  clean_steps_max: 100
+  clean_episode_prob: 0.025
+events:
+  enabled: true
+  hold_prob: 0.0                  # no traffic-light holds
+  late_brake_prob: 0.0            # no vehicle late brakes
+  ped_late_prob: 1.0              # every eligible pedestrian situation (at most one event per min_gap_steps)
+  ped_late_collide_prob: 0.5
+  ped_late_hazard_m: 25.0
+  ped_late_teacher_acc: -0.1      # the expert starts to slow
+  ped_late_min_speed: 2.0
+  ped_late_max_speed: 10.0
+  ped_late_acc_min: 0.2           # held throttle; 5 m/s^2 at full throttle (late_brake_full_throttle_accel)
+  ped_late_acc_max: 0.8
+  ped_late_steps_min: 2           # pedestrian set: 5. In a turn the walker becomes a hazard only ~5-10 m ahead,
+                                  # where a hold of 0.5 s or more leaves no near miss
+  ped_late_steps_max: 30
+  ped_late_margin_m: 1.0          # near miss: stopping distance + 1 m <= gap
+  ped_late_overshoot_m: 1.0       # collision: stopping distance >= gap + 1 m
+  ped_late_light_clear_m: 40.0    # not with a red / yellow stop line within 40 m (the hold would run the light)
+  late_brake_recoverable_decel: 8.0
+  late_brake_full_throttle_accel: 5.0
+  recovery_steps_min: 30
+  recovery_steps_max: 60
+  min_gap_steps: 100              # 10 s (pedestrian set: 20 s), below the crossings' 15 s gap
+# Scripted crossings at junction exits (mixed_quality_roach/crossing.py, mode junction_exit): when the next junction on
+# the route starts 5-25 m ahead, the route turns left there and its light stays green until the ego has
+# passed the line (else the ego stops there and the walker crosses unseen), one
+# walker is placed 1-3 m past the end of the junction on the road the ego turns into, 1-3 m beyond the edge of the
+# ego's exit lane (either side), and crosses that lane at 1.2-2.5 m/s, stepping into it 1-2.5 s before the ego would
+# arrive (at min(speed, 5 m/s)); half of them stand in the middle of the lane for 1-3 s.
+crossing:
+  enabled: true
+  mode: junction_exit
+  min_gap_steps: 150              # 15 s from the end of one crossing to the next
+  start_prob: 0.1                 # per eligible step (junction 5-25 m ahead)
+  min_speed: 2.0
+  junction_min_m: 5.0
+  junction_max_m: 25.0
+  exit_offset_min: 1.0
+  exit_offset_max: 3.0
+  turns: [left]                   # left turns only: with right turns too, those take over half the crossings
+                                  # (one walker at a time, 15 s apart), leaving ~70 left-turn collisions per 500k
+  turn_speed: 5.0
+  side_offset_min: 1.0
+  side_offset_max: 3.0
+  speed_min: 1.2
+  speed_max: 2.5
+  lead_min_s: 1.0
+  lead_max_s: 2.5
+  pause_prob: 0.5
+  pause_min_s: 1.0
+  pause_max_s: 3.0
+  max_life_s: 30.0                # the walk can start up to ~25 s ahead at low approach speeds

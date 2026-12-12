@@ -1,0 +1,13 @@
+# data, checkpoints and run outputs (see README: where they go)
+/data/
+/runs/
+/pretrained/
+/outputs/
+/wandb/
+# CAT is cloned here (mixed_quality_md/cat_setup/README.md)
+/cat/
+__pycache__/
+*.pyc
+*.egg-info/
+.vscode/
+.idea/

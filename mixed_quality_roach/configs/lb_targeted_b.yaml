@@ -1,0 +1,56 @@
+benchmark: lb-targeted-b
+suite_yaml: config/test_suites/lb_data.yaml
+dreamer_obs_yaml: config/safer/obs_configs/birdview.yaml
+output_root: data/carla/roach_lb_targeted_b
+# Targeted supplement to roach_lb / roach_lb_intermediate: the same lb suites and noise schedule, driven by the
+# expert (so every episode reaches lights and queues), with two event-triggered overrides
+# (see mixed_quality_roach/perturbation.py EventConfig):
+#   hold        "should go but stays stopped" (green light / lead moved off): brake 3-8 s, then the expert recovers
+#   late_brake  the expert brakes for a hazard in the path (<= 15 m) while a stop is still possible: throttle
+#               0.5-1.5 s, then the expert recovers
+# Every row keeps the expert's action as teacher_action; event rows are flagged perturbed and carry event_kind
+# (0 none, 1 hold, 2 late_brake, 3 recovery). Events fire in noisy and clean phases alike; the noise schedule
+# pauses during an event and resumes afterwards.
+policy_source: ppo
+target_transitions_total: 1000000
+storage_chunk_steps: 5000
+wave_size: 4
+seed: 22092
+noise:
+  sigma_acc_min: 0.03
+  sigma_acc_max: 1.00
+  sigma_steer_min: 0.005
+  sigma_steer_max: 0.30
+  corrupt_steps_min: 5
+  corrupt_steps_max: 30
+  clean_steps_min: 25
+  clean_steps_max: 100
+  clean_episode_prob: 0.025
+events:
+  enabled: true
+  hold_prob: 1.0
+  hold_steps_min: 30
+  hold_steps_max: 80
+  hold_stopped_steps: 5
+  hold_stop_speed: 1.0            # a slow creep still counts as stopped (the expert starts creeping as soon as the lead moves)
+  hold_go_rise: 0.5               # desired speed rose this much above its recent minimum (light: 0->6 at once; lead: gradual) ...
+  hold_teacher_acc: 0.3           # ... or the expert itself starts (teacher acceleration >= this)
+  hold_prev_desired_speed: 0.5    # recent minimum must be this low (blocked) ...
+  hold_prev_steps: 10             # ... within the last 10 steps
+  hold_light_m: 15.0               # a hold with a stop line within 15 m ahead is a traffic-light hold ...
+  hold_light_min_gap_steps: 100    # ... and only needs 10 s since the previous event (others need min_gap_steps)
+  late_brake_prob: 0.7
+  late_brake_steps_min: 5
+  late_brake_steps_max: 10
+  late_brake_teacher_acc: -0.3
+  late_brake_hazard_m: 20.0
+  late_brake_min_speed: 2.0
+  late_brake_max_speed: 10.0          # above the expert's cruising range nothing useful is learned from a throttle override
+  # fire only if gap >= v * 1.0 s (longest override) + v^2/(2*8) + margin: the expert can still stop afterwards
+  late_brake_recoverable_decel: 8.0
+  late_brake_margin_m: 4.0
+  late_brake_full_throttle_accel: 5.0 # the held throttle accelerates the car during the override (CARLA ~5 m/s^2 at full throttle)
+  late_brake_acc: null                # null = keep the throttle executed just before the teacher started braking
+  recovery_steps_min: 30
+  recovery_steps_max: 60
+  min_gap_steps: 200

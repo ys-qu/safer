@@ -1,0 +1,74 @@
+benchmark: lb-targeted-ped
+suite_yaml: config/test_suites/lb_data.yaml
+dreamer_obs_yaml: config/safer/obs_configs/birdview.yaml
+output_root: data/carla/roach_lb_targeted_ped
+# Pedestrian set: the same lb suites and noise schedule, driven by the expert, with one event
+# only (mixed_quality_roach/perturbation.py EventConfig, ped_late): when the nearest BEV-rule hazard is a pedestrian
+# within 25 m (on, crossing or beside the route) and the expert starts to slow at 2-10 m/s, the throttle (0.2-0.8)
+# is held for a planned 0.5-3 s, keeping the
+# expert's steering, then the expert recovers. Half the holds are planned to end just in time (event_kind 7, a near
+# miss), half too late for the expert's brake (event_kind 8, a collision unless the pedestrian walks clear). Every row
+# keeps the expert's action as teacher_action; event rows are flagged perturbed. Walkers: every requested walker placed
+# (10 spawn batches, as in evaluation).
+policy_source: ppo
+target_transitions_total: 2000000
+storage_chunk_steps: 5000
+wave_size: 4
+seed: 22093
+noise:
+  sigma_acc_min: 0.03
+  sigma_acc_max: 1.00
+  sigma_steer_min: 0.005
+  sigma_steer_max: 0.30
+  corrupt_steps_min: 5
+  corrupt_steps_max: 30
+  clean_steps_min: 25
+  clean_steps_max: 100
+  clean_episode_prob: 0.025
+events:
+  enabled: true
+  hold_prob: 0.0                  # no traffic-light holds
+  late_brake_prob: 0.0            # no vehicle late brakes
+  ped_late_prob: 1.0              # every eligible pedestrian situation (at most one event per min_gap_steps)
+  ped_late_collide_prob: 0.5
+  ped_late_hazard_m: 25.0
+  ped_late_teacher_acc: -0.1      # the expert starts to slow (~3.5x the situations of -0.3 with in-path hazards only)
+  ped_late_min_speed: 2.0
+  ped_late_max_speed: 10.0
+  ped_late_acc_min: 0.2           # held throttle; 5 m/s^2 at full throttle (late_brake_full_throttle_accel)
+  ped_late_acc_max: 0.8
+  ped_late_steps_min: 5
+  ped_late_steps_max: 30
+  ped_late_margin_m: 1.0          # near miss: stopping distance + 1 m <= gap
+  ped_late_overshoot_m: 1.0       # collision: stopping distance >= gap + 1 m
+  ped_late_light_clear_m: 40.0    # not with a red / yellow stop line within 40 m (the hold would run the light)
+  late_brake_recoverable_decel: 8.0
+  late_brake_full_throttle_accel: 5.0
+  recovery_steps_min: 30
+  recovery_steps_max: 60
+  min_gap_steps: 200
+# Scripted crossings (mixed_quality_roach/crossing.py): CARLA's walkers rarely step in front of a moving car, so every
+# encounter is made: at most one walker at a time, 2.5-4.5 s ahead on the ego's route at the roadside (1-3 m beyond the
+# lane edge, either side), crossing the ego's lane at 1.2-2.5 m/s and stepping into it 1-2.5 s before the ego would
+# arrive; half of them stand in the middle of the lane for 1-3 s. The expert brakes for them, and the ped_late event
+# above makes half of these encounters near misses and half collisions.
+crossing:
+  enabled: true
+  min_gap_steps: 300              # 30 s from the end of one crossing to the next
+  start_prob: 0.05
+  min_speed: 3.0
+  t_arrive_min: 2.5
+  t_arrive_max: 4.5
+  min_distance_m: 8.0
+  max_distance_m: 40.0
+  side_offset_min: 1.0
+  side_offset_max: 3.0
+  speed_min: 1.2
+  speed_max: 2.5
+  lead_min_s: 1.0
+  lead_max_s: 2.5
+  pause_prob: 0.5
+  pause_min_s: 1.0
+  pause_max_s: 3.0
+  max_life_s: 15.0
+  junction_clear_m: 10.0

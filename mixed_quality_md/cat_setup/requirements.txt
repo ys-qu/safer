@@ -1,0 +1,11 @@
+# Packages added on top of the SAFER environment (../../environment.yaml: Python 3.10, torch 2.8 cu128,
+# numpy 2.2.6, gym 0.26.2) to run CAT's modified MetaDrive and adversarial generator in the same environment.
+# CAT's own requirements.txt targets Python 3.9 / torch 1.12 / numpy<1.24 and is NOT used.
+panda3d==1.10.13
+panda3d-gltf==0.13
+panda3d-simplepbr==0.10
+setuptools==80.10.2      # Panda3D 1.10 finds panda3d-gltf's loader through pkg_resources, which setuptools >= 81 lacks
+tensorflow-cpu==2.21.0   # advgen only uses basic tensor ops (convert_to_tensor, boolean_mask, stack, concat, reduce_any)
+seaborn==0.13.2          # imported at module level by metadrive/base_class/base_object.py
+geopandas==1.1.4         # imported (unused) by metadrive/component/map/base_map.py; pulls pyogrio, pyproj
+cython==3.3.0            # build-time only, for advgen/utils_cython (see build_utils_cython.py)

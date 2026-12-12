@@ -1,0 +1,38 @@
+# The environment of the CARLA experiments: Python 3.10 and PyTorch 2.8 (CUDA 12.8), with the versions the paper's
+# runs used.
+#   conda env create -f environment.yaml && conda activate safer
+# CARLA 0.9.15 itself is installed separately (README, "Setup"). The MetaDrive experiments add the packages in
+# mixed_quality_md/cat_setup/requirements.txt.
+name: safer
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+    - --extra-index-url https://download.pytorch.org/whl/cu128
+    - torch==2.8.0
+    - torchvision==0.23.0        # only CAT's adversarial generator needs it (MetaDrive)
+    - numpy==2.2.6
+    - scipy==1.15.3
+    # CARLA client and Roach's gym environment (the old gym API, wrapped for stable-baselines3 by shimmy)
+    - carla==0.9.15
+    - gym==0.26.2
+    - gymnasium==1.2.3
+    - shimmy==2.0.1
+    - stable-baselines3==2.7.1
+    - hydra-core==1.3.2
+    - omegaconf==2.3.0
+    - opencv-python==4.13.0.92
+    - shapely==2.1.2
+    - h5py==3.16.0
+    - networkx==3.4.2
+    - pygame==2.6.1
+    - pillow==12.0.0
+    - pyyaml==6.0.3
+    - tqdm==4.67.3
+    # logging; W&B encodes the logged videos with moviepy
+    - wandb==0.22.1
+    - moviepy==1.0.3
+    - imageio==2.37.4
+    - imageio-ffmpeg==0.6.0
