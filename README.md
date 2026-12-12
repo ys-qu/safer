@@ -4,7 +4,7 @@
 
 Yansong Qu, Zilin Huang, Zihao Sheng, Sikai Chen, Samuel Labi
 
-[Paper (arXiv:2611.20107)](https://arxiv.org/abs/2611.20107) · [Project page](https://ys-qu.github.io/safer-website)
+[Paper (arXiv:2611.20107)](https://arxiv.org/abs/2611.20107) · [Project page](https://ys-qu.github.io/safer-website) · [Data (Hugging Face)](https://huggingface.co/datasets/ys-qu/safer_dataset)
 
 ![SAFER: (a) staged failures labeled by an expert, (b) chunked latent world model, (c) risk-aware MPPI planning, (d) online refinement from the planner's own driving](assets/framework.png)
 
@@ -34,11 +34,18 @@ bird's-eye view on the right; the camera view is for display.
 
 ![MetaDrive, CAT scenario 416](assets/metadrive_cat416.gif)
 
+## Data
+
+The CARLA driving data that SAFER is trained on are on Hugging Face:
+[ys-qu/safer_dataset](https://huggingface.co/datasets/ys-qu/safer_dataset). 28.5 M transitions in two parts, one
+driven by the expert and one by intermediate policies; every state carries the expert's action and value estimate
+(44 GB to download, 3.5 TB unpacked). The dataset card describes the download, the layout and every field.
+
 ## Code
 
 Coming soon. This repository will hold the code to collect the data, train the model, adapt it online and evaluate it
-in closed loop, on the CARLA Leaderboard routes and on the MetaDrive benchmark of CAT, with links to the datasets and
-the trained models.
+in closed loop, on the CARLA Leaderboard routes and on the MetaDrive benchmark of CAT, with links to the trained
+models.
 
 ## Citation
 
