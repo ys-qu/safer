@@ -1,12 +1,35 @@
+<div align="center">
+
 # SAFER
 
-Code for **SAFER: Navigating the Exploration–Exploitation Dilemma in World-Model-Based Planning for Autonomous Driving**
+### Navigating the Exploration–Exploitation Dilemma in World-Model-Based Planning for Autonomous Driving
 
-Yansong Qu, Zilin Huang, Zihao Sheng, Sikai Chen, Samuel Labi
+Yansong Qu<sup>1</sup> · Zilin Huang<sup>2</sup> · Zihao Sheng<sup>2</sup> · Sikai Chen<sup>2,&#42;</sup> · Samuel Labi<sup>1</sup>
 
-[Paper (arXiv:2611.20107)](https://arxiv.org/abs/2611.20107) · [Project page](https://ys-qu.github.io/safer-website) · [Data (Hugging Face)](https://huggingface.co/datasets/ys-qu/safer_dataset) · [Models (Hugging Face)](https://huggingface.co/ys-qu/safer_checkpoints)
+<sup>1</sup>Purdue University &emsp; <sup>2</sup>University of Wisconsin–Madison &emsp; <sup>&#42;</sup>Corresponding author
 
-![SAFER: (a) staged failures labeled by an expert, (b) chunked latent world model, (c) risk-aware MPPI planning, (d) online refinement from the planner's own driving](assets/framework.png)
+<p>
+  <a href="https://arxiv.org/abs/2611.20107"><img src="https://img.shields.io/badge/arXiv-2611.20107-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
+  <a href="https://ys-qu.github.io/safer-website"><img src="https://img.shields.io/badge/Project-page-1f6feb" alt="Project page"></a>
+  <a href="https://ys-qu.github.io/safer-website/#videos"><img src="https://img.shields.io/badge/Videos-closed--loop%20runs-2ea44f" alt="Videos"></a>
+  <a href="https://huggingface.co/datasets/ys-qu/safer_dataset"><img src="https://img.shields.io/badge/Data-Hugging%20Face-ffd21e?logo=huggingface&logoColor=black" alt="Data on Hugging Face"></a>
+  <a href="https://huggingface.co/ys-qu/safer_checkpoints"><img src="https://img.shields.io/badge/Checkpoints-Hugging%20Face-ffd21e?logo=huggingface&logoColor=black" alt="Checkpoints on Hugging Face"></a>
+</p>
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10-3776ab?logo=python&logoColor=white" alt="Python 3.10">
+  <img src="https://img.shields.io/badge/PyTorch-2.8-ee4c2c?logo=pytorch&logoColor=white" alt="PyTorch 2.8">
+  <img src="https://img.shields.io/badge/CARLA-0.9.15-0b4f8a" alt="CARLA 0.9.15">
+  <img src="https://img.shields.io/badge/MetaDrive-CAT%20benchmark-0b4f8a" alt="MetaDrive, CAT benchmark">
+  <a href="#licence"><img src="https://img.shields.io/badge/License-MIT%20%2B%20CC%20BY--NC%204.0-lightgrey" alt="License: MIT + CC BY-NC 4.0"></a>
+</p>
+
+</div>
+
+<p align="center">
+  <img src="assets/framework.png" width="100%" alt="SAFER: (a) staged failures labeled by an expert, (b) chunked latent world model, (c) risk-aware MPPI planning, (d) online refinement from the planner's own driving">
+</p>
+<p align="center"><em>(a) Failures staged in simulation and labeled by an expert; (b) chunked latent world model; (c) risk-aware
+MPPI planning; (d) online refinement from the planner's own driving.</em></p>
 
 A world model lets a driving agent foresee the consequences of its actions, but only within the coverage of its
 training data. SAFER widens that coverage in two steps. Offline, partially trained agents and scripted, recoverable
@@ -19,6 +42,12 @@ loop, on the CARLA Leaderboard routes and on the MetaDrive benchmark of CAT. The
 models are on Hugging Face: [data](https://huggingface.co/datasets/ys-qu/safer_dataset),
 [models](https://huggingface.co/ys-qu/safer_checkpoints).
 
+## News
+
+- **2026-12-12**: code and trained checkpoints released.
+- **2026-12-11**: the CARLA driving data, 28.5 M transitions, released on Hugging Face.
+- **2026-11-15**: paper on arXiv.
+
 ## Closed-loop driving
 
 Real-time excerpts of recorded closed-loop runs of SAFER; the full runs are on the
@@ -27,17 +56,20 @@ it traces, colored by the reward that the world model predicts for each imagined
 plan, and the plot below tracks the predicted collision risk and the speed. In CARLA the planner sees only the
 bird's-eye view on the right; the camera view is for display.
 
-**CARLA, Town06, route 49:** a left turn at a junction, then the car slows while a pedestrian crosses ahead.
+<p align="center">
+  <img src="assets/carla_town06.gif" width="720" alt="CARLA, Town06, route 49"><br>
+  <b>CARLA, Town06, route 49.</b> A left turn at a junction, then the car slows while a pedestrian crosses ahead.
+</p>
 
-![CARLA, Town06, route 49](assets/carla_town06.gif)
+<p align="center">
+  <img src="assets/carla_town02.gif" width="720" alt="CARLA, Town02, route 1"><br>
+  <b>CARLA, Town02, route 1.</b> Through a junction behind a truck, then a right turn.
+</p>
 
-**CARLA, Town02, route 1:** through a junction behind a truck, then a right turn.
-
-![CARLA, Town02, route 1](assets/carla_town02.gif)
-
-**MetaDrive, CAT scenario 416:** the logged traffic, then the same scenario against CAT's adversarial opponent.
-
-![MetaDrive, CAT scenario 416](assets/metadrive_cat416.gif)
+<p align="center">
+  <img src="assets/metadrive_cat416.gif" width="720" alt="MetaDrive, CAT scenario 416"><br>
+  <b>MetaDrive, CAT scenario 416.</b> The logged traffic, then the same scenario against CAT's adversarial opponent.
+</p>
 
 ## Contents
 
